@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="app-font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<title>수습평가 결재판</title>
+<style id="app-style">
+  :root{
+    --bg:#F6F4EF; --surface:#FFFFFF; --surface-2:#EFEBE2;
+    --text:#22221F; --text-muted:#6B665D;
+    --border:#DEDACD; --border-strong:#C9C3B2;
+    --accent:#2B5F56; --accent-strong:#1B3E38; --accent-soft:#E3ECE7;
+    --good:#2E7D4F; --good-soft:#E3F2E7;
+    --warn:#96691B; --warn-soft:#FAF0D9;
+    --bad:#AE3B2E; --bad-soft:#FBE8E3;
+    --shadow:0 1px 2px rgba(30,26,10,.05),0 10px 30px rgba(30,26,10,.07);
+    --font-display:'Noto Serif KR',serif; --font-body:'Noto Sans KR',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15181A; --surface:#1D2120; --surface-2:#262B29;
+      --text:#E9E7DF; --text-muted:#A19C90;
+      --border:#343A36; --border-strong:#454C46;
+      --accent:#7FC3B4; --accent-strong:#A3D9CC; --accent-soft:#213330;
+      --good:#6FCB93; --good-soft:#1E3327;
+      --warn:#E4B461; --warn-soft:#382C15;
+      --bad:#E38A7C; --bad-soft:#3B221D;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15181A; --surface:#1D2120; --surface-2:#262B29;
+    --text:#E9E7DF; --text-muted:#A19C90;
+    --border:#343A36; --border-strong:#454C46;
+    --accent:#7FC3B4; --accent-strong:#A3D9CC; --accent-soft:#213330;
+    --good:#6FCB93; --good-soft:#1E3327;
+    --warn:#E4B461; --warn-soft:#382C15;
+    --bad:#E38A7C; --bad-soft:#3B221D;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14.5px;line-height:1.55;}
+  h1,h2,h3{font-family:var(--font-display);font-weight:700;text-wrap:balance;margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;}
+  ::selection{background:var(--accent-soft);}
+  a{color:var(--accent-strong);}
+  .tabular{font-variant-numeric:tabular-nums;font-family:var(--font-mono);}
+
+  #root{min-height:100vh;display:flex;flex-direction:column;}
+
+  /* ---- login ---- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:36px 32px;}
+  .login-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .login-card h1{font-size:22px;margin-bottom:4px;}
+  .login-sub{color:var(--text-muted);font-size:13px;margin-bottom:26px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .field label{font-size:12.5px;color:var(--text-muted);font-weight:500;}
+  .field input,.field select,.field textarea{padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);outline:none;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:13.5px;transition:transform .05s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
+  .btn-block{width:100%;}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted);}
+  .btn-ghost:hover{color:var(--text);}
+  .btn-good{background:var(--good-soft);border-color:var(--good);color:var(--good);}
+  .btn-bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+  .btn-sm{padding:6px 11px;font-size:12.5px;border-radius:7px;}
+  .login-error{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:14px;}
+  .login-hint{margin-top:20px;padding-top:16px;border-top:1px dashed var(--border);color:var(--text-muted);font-size:12px;}
+
+  /* ---- shell ---- */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .topbar h1{font-size:19px;}
+  .topbar .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;flex:none;}
+  .brand-sub{font-size:11px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:.06em;}
+  .who{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .who .name{font-weight:700;}
+  .who .role-pill{font-family:var(--font-mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);}
+
+  .tabbar{display:flex;gap:4px;padding:10px 28px 0;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;}
+  .tab{padding:9px 16px;border-radius:8px 8px 0 0;font-weight:600;font-size:13.5px;color:var(--text-muted);border:1px solid transparent;white-space:nowrap;background:transparent;}
+  .tab.active{color:var(--accent-strong);background:var(--bg);border-color:var(--border);border-bottom-color:var(--bg);position:relative;top:1px;}
+  .tab .badge{margin-left:6px;background:var(--warn-soft);color:var(--warn);font-family:var(--font-mono);font-size:10.5px;padding:1px 6px;border-radius:999px;}
+
+  main{flex:1;padding:26px 28px 60px;max-width:1180px;width:100%;margin:0 auto;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:22px;margin-bottom:20px;}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .card-head h2{font-size:17px;}
+  .card-head .desc{color:var(--text-muted);font-size:12.5px;}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .row-form{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px;padding-bottom:16px;border-bottom:1px dashed var(--border);}
+  .row-form .field{margin-bottom:0;min-width:150px;}
+
+  table{width:100%;border-collapse:collapse;}
+  .table-wrap{overflow-x:auto;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:600;background:var(--surface-2);position:sticky;top:0;}
+  tbody tr:hover{background:var(--surface-2);}
+  .muted{color:var(--text-muted);}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;font-family:var(--font-mono);white-space:nowrap;}
+  .pill-draft{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border-strong);}
+  .pill-pending{background:var(--warn-soft);color:var(--warn);}
+  .pill-approved{background:var(--good-soft);color:var(--good);}
+  .pill-pass{background:var(--good-soft);color:var(--good);}
+  .pill-fail{background:var(--bad-soft);color:var(--bad);}
+  .month-cell{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+  .month-cell button{background:none;border:none;padding:0;text-align:left;}
+  .month-score{font-family:var(--font-mono);font-weight:600;}
+
+  /* ---- modal / document ---- */
+  .overlay{position:fixed;inset:0;background:rgba(20,18,10,.5);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;z-index:50;overflow-y:auto;}
+  .doc{width:100%;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .doc-head{padding:22px 26px;border-bottom:2px solid var(--text);display:flex;justify-content:space-between;gap:20px;align-items:flex-start;}
+  .doc-title{font-family:var(--font-display);font-size:20px;font-weight:700;}
+  .doc-sub{color:var(--text-muted);font-size:12.5px;margin-top:4px;}
+  .approval-grid{display:grid;grid-template-columns:repeat(4,56px);border:1px solid var(--text);flex:none;}
+  .approval-cell{border-left:1px solid var(--border-strong);padding:6px 4px;text-align:center;}
+  .approval-cell:first-child{border-left:none;}
+  .approval-cell .role{font-size:10px;color:var(--text-muted);font-weight:700;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:5px;}
+  .approval-cell .stamp{font-size:10.5px;min-height:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;}
+  .approval-cell .stamp .nm{font-weight:700;font-family:var(--font-body);}
+  .approval-cell .stamp .dt{font-family:var(--font-mono);color:var(--text-muted);font-size:9px;}
+  .approval-cell.done .stamp{color:var(--good);}
+  .approval-cell.rej .stamp{color:var(--bad);}
+
+  .doc-body{padding:24px 26px;display:flex;flex-direction:column;gap:22px;max-height:70vh;overflow-y:auto;}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+  .info-grid .k{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+  .info-grid .v{font-weight:700;margin-top:2px;}
+
+  .score-list{display:flex;flex-direction:column;gap:12px;}
+  .score-item{border:1px solid var(--border-strong);border-radius:10px;padding:13px 16px;}
+  .score-item-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;}
+  .score-item-title{font-weight:700;font-size:13.5px;}
+  .score-item-max{font-family:var(--font-mono);font-size:12px;color:var(--accent-strong);font-weight:600;white-space:nowrap;}
+  .score-item-criteria{margin:0 0 11px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;}
+  .score-item-criteria li{font-size:12.5px;color:var(--text-muted);padding-left:14px;position:relative;}
+  .score-item-criteria li::before{content:"·";position:absolute;left:2px;}
+  .score-options{display:flex;gap:6px;flex-wrap:wrap;}
+  .score-opt{flex:1;min-width:74px;padding:8px 6px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-muted);font-size:12.5px;font-weight:600;text-align:center;}
+  .score-opt:hover:not(:disabled){border-color:var(--accent);color:var(--text);}
+  .score-opt.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .score-opt:disabled{cursor:default;opacity:.7;}
+  .opinion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+  .total-row{display:flex;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:10px;padding:14px 18px;flex-wrap:wrap;gap:8px;}
+  .total-row .lbl{font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--accent-strong);}
+  .total-row .val{display:flex;align-items:baseline;gap:12px;}
+  .total-row .num{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--accent-strong);}
+
+  .interview-item{border:1px solid var(--border);border-radius:9px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+  .interview-item .meta{display:flex;justify-content:space-between;align-items:center;}
+  .interview-item .meta .date{font-family:var(--font-mono);font-weight:700;font-size:12.5px;}
+  .interview-add{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;}
+  .interview-add input[type="date"]{width:150px;}
+  .interview-add textarea{flex:1;min-width:200px;min-height:38px;resize:vertical;}
+
+  textarea{width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);resize:vertical;min-height:70px;}
+
+  .doc-foot{padding:16px 26px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-2);flex-wrap:wrap;}
+  .reject-note{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:9px;padding:10px 13px;font-size:12.5px;}
+  .section-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:9px;font-size:13px;z-index:80;box-shadow:var(--shadow);}
+  footer.app-foot{text-align:center;color:var(--text-muted);font-size:11.5px;padding:18px;font-family:var(--font-mono);}
+  @media (max-width:640px){
+    .doc-head{flex-direction:column;} .approval-grid{grid-template-columns:repeat(4,1fr);width:100%;}
+    .score-opt{min-width:60px;}
+  }
+</style>
+</head><body><div id="root"></div>
+<script id="app-state" type="application/json">
+{
+  "departments":[
+    {"id":"marketing","name":"마케팅","headName":""},
+    {"id":"product","name":"상품기획","headName":""},
+    {"id":"inventory","name":"재고컨트롤","headName":""},
+    {"id":"md","name":"MD","headName":""},
+    {"id":"management","name":"경영관리","headName":""},
+    {"id":"hr","name":"HR","headName":""},
+    {"id":"logistics","name":"물류","headName":""},
+    {"id":"operation","name":"운영관리","headName":""},
+    {"id":"design","name":"디자인","headName":""}
+  ],
+  "accounts":[
+    {"username":"hrmplay","password":"mplay01!","role":"admin","deptId":null,"hrApprover":false,"name":"관리자"},
+    {"username":"marketing","password":"marketing2026!","role":"dept_head","deptId":"marketing","hrApprover":false,"name":""},
+    {"username":"product","password":"product2026!","role":"dept_head","deptId":"product","hrApprover":false,"name":""},
+    {"username":"inventory","password":"inventory2026!","role":"dept_head","deptId":"inventory","hrApprover":false,"name":""},
+    {"username":"md","password":"md2026!","role":"dept_head","deptId":"md","hrApprover":false,"name":""},
+    {"username":"management","password":"management2026!","role":"dept_head","deptId":"management","hrApprover":false,"name":""},
+    {"username":"hr","password":"hr2026!","role":"dept_head","deptId":"hr","hrApprover":true,"name":""},
+    {"username":"logistics","password":"logistics2026!","role":"dept_head","deptId":"logistics","hrApprover":false,"name":""},
+    {"username":"operation","password":"operation2026!","role":"dept_head","deptId":"operation","hrApprover":false,"name":""},
+    {"username":"design","password":"design2026!","role":"dept_head","deptId":"design","hrApprover":false,"name":""},
+    {"username":"division","password":"division2026!","role":"division_head","deptId":null,"hrApprover":false,"name":""},
+    {"username":"ceo","password":"ceo2026!","role":"ceo","deptId":null,"hrApprover":false,"name":""}
+  ],
+  "employees":[],
+  "evaluations":[]
+}
+</script>
+<script id="app-logic">
+(function(){
+  "use strict";
+  var CATEGORIES = [
+    { key:"attendance", label:"근태 및 성실성", criteria:["출근율 및 근무시간 준수","근무 규정 준수","성실한 근무 태도"] },
+    { key:"job", label:"직무 이해도 및 업무처리능력", criteria:["담당 업무에 대한 이해도","업무처리의 정확성 및 신속성","업무 관련 지식·스킬 습득도"] },
+    { key:"problem", label:"문제해결력 및 기획력", criteria:["문제 상황 파악 및 해결 능력","업무 개선 아이디어 제시","우선순위 설정 능력"] },
+    { key:"collab", label:"협업 및 커뮤니케이션", criteria:["유관부서와의 협업","상급자·동료와의 커뮤니케이션","보고 및 피드백 반영 능력"] },
+    { key:"responsibility", label:"책임감 및 성장가능성", criteria:["맡은 업무에 대한 책임감","자기계발 노력","향후 성장 잠재력"] }
+  ];
+  var LEVELS = [
+    { label:"매우우수", points:20 },
+    { label:"우수", points:16 },
+    { label:"보통", points:12 },
+    { label:"미흡", points:8 },
+    { label:"매우미흡", points:4 }
+  ];
+  var SCORE_MAX = {}; CATEGORIES.forEach(function(c){ SCORE_MAX[c.key] = 20; });
+  var PASS_LINE = 70;
+  var STAGE_LABEL = { draft:"작성중", pending_hr:"인사팀 승인대기", pending_division:"본부장 승인대기", pending_ceo:"대표 결재대기", approved:"최종 승인완료" };
+  var APPROVAL_COLS = [
+    {key:"dept_head", label:"부서장"},
+    {key:"hr", label:"인사팀"},
+    {key:"division", label:"본부장"},
+    {key:"ceo", label:"대표"}
+  ];
+  var ROLE_LABEL = { admin:"관리자", dept_head:"부서장", division_head:"본부장", ceo:"대표" };
+
+  // ====== 외부(무료) 실시간 저장소 설정 — Firebase Realtime Database ======
+  // 아래 FIREBASE_CONFIG를 채우면, Claude 계정이 없는 사람도 이 HTML 파일(또는 이 파일을 올린 웹페이지)을
+  // 열기만 하면 모든 참여자의 데이터가 실시간으로 함께 저장·동기화됩니다.
+  // 값을 채우지 않고(null) 두면 이 브라우저에만 데이터가 저장됩니다 (다른 사람과 공유되지 않음).
+  //
+  // 설정 방법:
+  // 1) https://console.firebase.google.com 에서 무료로 새 프로젝트를 만듭니다.
+  // 2) 왼쪽 메뉴 [빌드 > Realtime Database] 에서 데이터베이스를 만듭니다 (지역: 아무 곳이나, 예: 싱가포르).
+  // 3) [Authentication > Sign-in method] 에서 "익명" 로그인을 사용 설정합니다.
+  // 4) 프로젝트 설정(톱니바퀴) > 일반 탭 > "내 앱" 에서 웹 앱을 추가하면 아래와 같은 firebaseConfig 값이 나옵니다.
+  //    이 값을 그대로 복사해서 아래 FIREBASE_CONFIG에 붙여넣으세요 (비밀번호가 아니라 공개되어도 되는 값입니다).
+  // 5) Realtime Database > 규칙(Rules) 탭에서 아래처럼 바꾸고 [게시]를 누르세요:
+  //    { "rules": { "probation_eval_state": { ".read": "auth != null", ".write": "auth != null" } } }
+  var FIREBASE_CONFIG = null;
+  /* 예시:
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSy...",
+    authDomain: "my-project.firebaseapp.com",
+    databaseURL: "https://my-project-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "my-project"
+  };
+  */
+  var FIREBASE_PATH = "probation_eval_state";
+  var firebaseReady = false;
+
+  var state = null;
+  var session = null;   // {username}
+  var ui = { tab:null, deptFilter:null };
+  var draft = null;     // working copy of an evaluation being edited in the modal
+  var toastTimer = null;
+
+  function $(sel, scope){ return (scope||document).querySelector(sel); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function uid(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function todayISO(){ var d=new Date(); return d.toISOString().slice(0,10); }
+  function fmtDate(s){ return s ? s : "—"; }
+
+  function isArtifactMode(){ return typeof claude !== "undefined" && !!claude.use; }
+  function isFirebaseMode(){ return !!FIREBASE_CONFIG; }
+
+  function loadEmbeddedState(){
+    try{
+      var el = document.getElementById("app-state");
+      state = JSON.parse(el.textContent);
+    }catch(e){ state = {departments:[],accounts:[],employees:[],evaluations:[]}; }
+  }
+  function loadState(){
+    loadEmbeddedState();
+    if(!isArtifactMode()){
+      try{
+        var local = localStorage.getItem("pe_state_local");
+        if(local) state = JSON.parse(local);
+      }catch(e){}
+    }
+  }
+
+  // ---------- Firebase (optional, free, no-Claude-account shared storage) ----------
+  function loadScript(src, cb){
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = function(){ cb(true); };
+    s.onerror = function(){ cb(false); };
+    document.head.appendChild(s);
+  }
+  function initFirebase(){
+    loadEmbeddedState(); // seed value in case the remote path is still empty
+    loadScript("https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js", function(ok1){
+      if(!ok1){ firebaseLoadFailed(); return; }
+      loadScript("https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js", function(ok2){
+        if(!ok2){ firebaseLoadFailed(); return; }
+        loadScript("https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js", function(ok3){
+          if(!ok3 || typeof firebase === "undefined"){ firebaseLoadFailed(); return; }
+          try{
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }catch(e){ firebaseLoadFailed(); return; }
+          firebase.auth().signInAnonymously().catch(function(e){
+            console.error("firebase auth error", e);
+            firebaseLoadFailed();
+          });
+          firebase.auth().onAuthStateChanged(function(user){
+            if(!user) return;
+            firebaseReady = true;
+            firebase.database().ref(FIREBASE_PATH).on("value", function(snap){
+              var remote = snap.val();
+              if(remote){
+                state = remote;
+              } else {
+                firebase.database().ref(FIREBASE_PATH).set(state);
+              }
+              loadSession();
+              draft = null;
+              render();
+            }, function(err){
+              console.error("firebase read error", err);
+              firebaseLoadFailed();
+            });
+          });
+        });
+      });
+    });
+  }
+  function firebaseLoadFailed(){
+    if(firebaseReady) return; // already connected once; a transient error shouldn't nuke a working session
+    loadState();
+    loadSession();
+    render();
+    showToast("실시간 서버에 연결하지 못해 이 브라우저에만 저장되는 모드로 전환합니다.");
+  }
+  function loadSession(){
+    try{
+      var u = localStorage.getItem("pe_session");
+      if(u){
+        var acc = state.accounts.filter(function(a){ return a.username===u; })[0];
+        if(acc) session = { username:u };
+      }
+    }catch(e){}
+    try{
+      var savedUi = sessionStorage.getItem("pe_ui");
+      if(savedUi) ui = JSON.parse(savedUi);
+    }catch(e){}
+  }
+  function saveSessionUi(){
+    try{ sessionStorage.setItem("pe_ui", JSON.stringify(ui)); }catch(e){}
+  }
+
+  function currentAccount(){
+    if(!session) return null;
+    return state.accounts.filter(function(a){ return a.username===session.username; })[0] || null;
+  }
+  function deptById(id){ return state.departments.filter(function(d){ return d.id===id; })[0] || null; }
+  function accountName(acc){ return (acc && acc.name) ? acc.name : (acc ? "("+acc.username+")" : "—"); }
+
+  // ---------- persistence ----------
+  function buildDocument(){
+    var stateJson = JSON.stringify(state).replace(/</g, "\\u003c");
+    var link = document.getElementById("app-font-link").outerHTML;
+    var titleTag = "<title>수습평가 결재판</title>";
+    var style = document.getElementById("app-style").outerHTML;
+    var logic = document.getElementById("app-logic").outerHTML;
+    return "<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      link + titleTag + style +
+      "</head><body>" +
+      "<div id=\"root\"></div>" +
+      "<script id=\"app-state\" type=\"application/json\">" + stateJson + "<" + "/script>" +
+      logic +
+      "</body></html>";
+  }
+
+  function showToast(msg){
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.remove(); }, 2600);
+  }
+
+  function persist(successMsg){
+    var root = document.getElementById("root");
+    if(isFirebaseMode()){
+      if(!firebaseReady || typeof firebase === "undefined"){
+        alert("서버에 연결하는 중입니다. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      root.style.opacity = "0.6";
+      firebase.database().ref(FIREBASE_PATH).set(state).then(function(){
+        root.style.opacity = "1";
+        draft = null;
+        render();
+        showToast("저장되었습니다 (모든 사용자와 실시간 공유됨)");
+      }).catch(function(err){
+        root.style.opacity = "1";
+        alert("저장 중 오류가 발생했습니다: " + (err && err.message ? err.message : err));
+      });
+      return;
+    }
+    if(!isArtifactMode()){
+      try{ localStorage.setItem("pe_state_local", JSON.stringify(state)); }catch(e){}
+      draft = null;
+      render();
+      showToast("이 브라우저에 저장되었습니다 (로컬 전용 · 다른 사람과 공유되지 않습니다)");
+      return;
+    }
+    root.style.opacity = "0.5";
+    claude.use("artifact").then(function(artifact){
+      if(!artifact){
+        root.style.opacity = "1";
+        alert("게시 기능을 사용할 수 없는 환경입니다. Claude 아티팩트로 열람 중인지 확인해 주세요.");
+        return;
+      }
+      var doc = buildDocument();
+      artifact.publish(doc).then(function(){
+        // On success every open view (including this one) reloads to the new version.
+      }).catch(function(err){
+        root.style.opacity = "1";
+        var code = err && err.code;
+        if(code === "conflict"){
+          alert("다른 사용자가 방금 먼저 저장했습니다. 최신 내용을 불러옵니다.");
+          location.reload();
+        } else if(code === "not_granted" || code === "not_writer"){
+          alert("이 문서에 대한 편집 권한이 없어 저장할 수 없습니다.\n관리자에게 이 아티팩트의 '편집' 권한을 요청해 주세요.");
+        } else {
+          alert("저장 중 오류가 발생했습니다: " + (err && err.message ? err.message : err));
+        }
+      });
+    });
+  }
+
+  // ---------- domain helpers ----------
+  function employeesOfDept(deptId){
+    return state.employees.filter(function(e){ return e.deptId===deptId; }).sort(function(a,b){ return (a.hireDate||"").localeCompare(b.hireDate||""); });
+  }
+  function evalId(employeeId, month){ return "ev_" + employeeId + "_m" + month; }
+  function getEval(employeeId, month){
+    return state.evaluations.filter(function(e){ return e.employeeId===employeeId && e.month===month; })[0] || null;
+  }
+  function blankEval(employee, month){
+    var scores = {}; CATEGORIES.forEach(function(c){ scores[c.key] = null; });
+    return {
+      id: evalId(employee.id, month),
+      employeeId: employee.id,
+      deptId: employee.deptId,
+      month: month,
+      evalDate: todayISO(),
+      scores: scores,
+      strengths: "",
+      improvements: "",
+      interviews: [],
+      stage: "draft",
+      lastRejected: null,
+      history: []
+    };
+  }
+  function total(scores){
+    var sum = 0;
+    for(var i=0;i<CATEGORIES.length;i++){
+      var v = scores[CATEGORIES[i].key];
+      if(v==null) return null;
+      sum += Number(v);
+    }
+    return sum;
+  }
+  function resultLabel(t){ if(t==null) return null; return t >= PASS_LINE ? "합격" : "불합격"; }
+  function gradeLabel(t){
+    if(t==null) return null;
+    if(t>=90) return "S";
+    if(t>=80) return "A";
+    if(t>=70) return "B";
+    if(t>=60) return "C";
+    return "D";
+  }
+
+  function stagePill(stage){
+    if(stage==="draft") return '<span class="pill pill-draft">작성중</span>';
+    if(stage==="approved") return '<span class="pill pill-approved">승인완료</span>';
+    return '<span class="pill pill-pending">'+esc(STAGE_LABEL[stage]||stage)+'</span>';
+  }
+  function resultPill(t){
+    if(t==null) return '<span class="pill pill-draft">미입력</span>';
+    var r = resultLabel(t);
+    var g = gradeLabel(t);
+    return '<span class="pill '+(r==="합격"?"pill-pass":"pill-fail")+'">'+g+'등급 · '+r+' · '+t+'점</span>';
+  }
+
+  function canActOnEval(acc, ev){
+    if(!acc || !ev) return false;
+    if(acc.role==="admin") return true;
+    if(ev.stage==="draft") return acc.role==="dept_head" && acc.deptId===ev.deptId;
+    if(ev.stage==="pending_hr") return !!acc.hrApprover;
+    if(ev.stage==="pending_division") return acc.role==="division_head";
+    if(ev.stage==="pending_ceo") return acc.role==="ceo";
+    return false;
+  }
+  function canViewEval(acc, ev){
+    if(!acc || !ev) return false;
+    if(acc.role==="admin") return true;
+    if(acc.role==="dept_head" && acc.deptId===ev.deptId) return true;
+    if(acc.hrApprover) return true;
+    if(acc.role==="division_head") return true;
+    if(acc.role==="ceo") return true;
+    return false;
+  }
+
+  // ---------- actions ----------
+  window.peLogin = function(){
+    var u = $("#login-user").value.trim();
+    var p = $("#login-pass").value;
+    var acc = state.accounts.filter(function(a){ return a.username===u && a.password===p; })[0];
+    var errEl = $("#login-error");
+    if(!acc){
+      errEl.style.display = "block";
+      errEl.textContent = "아이디 또는 비밀번호가 올바르지 않습니다.";
+      return;
+    }
+    session = { username: u };
+    try{ localStorage.setItem("pe_session", u); }catch(e){}
+    ui.tab = null;
+    render();
+  };
+  window.peLogout = function(){
+    session = null;
+    try{ localStorage.removeItem("pe_session"); }catch(e){}
+    render();
+  };
+  window.peSetTab = function(tab){ ui.tab = tab; ui.deptFilter = ui.deptFilter; saveSessionUi(); render(); };
+  window.peSetDeptFilter = function(id){ ui.deptFilter = id; saveSessionUi(); render(); };
+
+  window.peAddEmployee = function(deptId){
+    var name = $("#new-emp-name").value.trim();
+    var hire = $("#new-emp-hire").value;
+    if(!name){ alert("사원 이름을 입력해 주세요."); return; }
+    state.employees.push({ id: uid("emp"), deptId: deptId, name: name, hireDate: hire || "" });
+    persist();
+  };
+  window.peDeleteEmployee = function(empId){
+    if(!confirm("이 사원과 관련된 모든 평가 기록을 삭제합니다. 계속할까요?")) return;
+    state.employees = state.employees.filter(function(e){ return e.id!==empId; });
+    state.evaluations = state.evaluations.filter(function(e){ return e.employeeId!==empId; });
+    persist();
+  };
+
+  window.peOpenEval = function(empId, month){
+    var emp = state.employees.filter(function(e){ return e.id===empId; })[0];
+    if(!emp) return;
+    var existing = getEval(empId, month);
+    draft = existing ? clone(existing) : blankEval(emp, month);
+    draft._employee = emp;
+    render();
+  };
+  window.peCloseEval = function(){ draft = null; render(); };
+
+  window.peScoreInput = function(key, points){
+    if(!draft) return;
+    draft.scores[key] = points;
+    render();
+  };
+  window.peDateInput = function(val){ if(draft) draft.evalDate = val; };
+  window.peStrengthsInput = function(val){ if(draft) draft.strengths = val; };
+  window.peImprovementsInput = function(val){ if(draft) draft.improvements = val; };
+
+  window.peAddInterview = function(){
+    var d = $("#itv-date").value;
+    var c = $("#itv-content").value.trim();
+    if(!d || !c){ alert("면담일자와 내용을 모두 입력해 주세요."); return; }
+    draft.interviews.push({ date:d, content:c });
+    draft.interviews.sort(function(a,b){ return a.date.localeCompare(b.date); });
+    render();
+  };
+  window.peRemoveInterview = function(idx){
+    draft.interviews.splice(idx,1);
+    render();
+  };
+
+  function commitDraft(){
+    var idx = state.evaluations.findIndex(function(e){ return e.id===draft.id; });
+    var toSave = clone(draft);
+    delete toSave._employee;
+    if(idx>=0) state.evaluations[idx] = toSave; else state.evaluations.push(toSave);
+  }
+
+  window.peSaveEval = function(){
+    if(!draft) return;
+    commitDraft();
+    persist();
+  };
+  window.peSubmitEval = function(){
+    if(!draft) return;
+    var t = total(draft.scores);
+    if(t==null){ alert("근태 / 업무능력 / 협업 점수를 모두 입력해야 제출할 수 있습니다."); return; }
+    if(!draft.evalDate){ alert("평가일자를 입력해 주세요."); return; }
+    var acc = currentAccount();
+    draft.stage = "pending_hr";
+    draft.lastRejected = null;
+    draft.history.push({ stage:"submitted", by:acc.username, byName:accountName(acc), role:acc.role, action:"제출", comment:"", at:todayISO() });
+    commitDraft();
+    persist();
+  };
+  window.peApprove = function(){
+    if(!draft) return;
+    var acc = currentAccount();
+    var next = { pending_hr:"pending_division", pending_division:"pending_ceo", pending_ceo:"approved" }[draft.stage];
+    if(!next) return;
+    draft.history.push({ stage:draft.stage, by:acc.username, byName:accountName(acc), role:acc.role, action:"승인", comment:"", at:todayISO() });
+    draft.stage = next;
+    commitDraft();
+    persist();
+  };
+  window.peReject = function(){
+    if(!draft) return;
+    var comment = prompt("반려 사유를 입력해 주세요.");
+    if(comment===null) return;
+    var acc = currentAccount();
+    draft.history.push({ stage:draft.stage, by:acc.username, byName:accountName(acc), role:acc.role, action:"반려", comment:comment, at:todayISO() });
+    draft.lastRejected = { fromStage: draft.stage, comment: comment, byName: accountName(acc), at: todayISO() };
+    draft.stage = "draft";
+    commitDraft();
+    persist();
+  };
+
+  window.peSetName = function(){
+    var acc = currentAccount();
+    if(!acc) return;
+    var v = prompt("표시될 이름(성명)을 입력해 주세요.", acc.name || "");
+    if(v===null) return;
+    acc.name = v.trim();
+    if(acc.deptId){ var d = deptById(acc.deptId); if(d && acc.role==="dept_head") d.headName = acc.name; }
+    persist();
+  };
+  window.peSetDeptHeadName = function(deptId){
+    var d = deptById(deptId);
+    var v = prompt(d.name + " 부서장 성명을 입력해 주세요.", d.headName || "");
+    if(v===null) return;
+    d.headName = v.trim();
+    var acc = state.accounts.filter(function(a){ return a.deptId===deptId && a.role==="dept_head"; })[0];
+    if(acc) acc.name = d.headName;
+    persist();
+  };
+  window.peSetRoleName = function(username){
+    var acc = state.accounts.filter(function(a){ return a.username===username; })[0];
+    if(!acc) return;
+    var v = prompt((ROLE_LABEL[acc.role]||acc.role) + " 성명을 입력해 주세요.", acc.name || "");
+    if(v===null) return;
+    acc.name = v.trim();
+    persist();
+  };
+
+  // ---------- render: login ----------
+  function renderLogin(){
+    return '' +
+    '<div class="login-wrap"><div class="login-card">' +
+      '<div class="login-eyebrow">PROBATION REVIEW · 2026</div>' +
+      '<h1>수습평가 결재판</h1>' +
+      '<div class="login-sub">부서장 → 인사팀 → 본부장 → 대표 결재로 이어지는 수습사원 월별 평가 시스템</div>' +
+      '<div id="login-error" class="login-error" style="display:none"></div>' +
+      '<div class="field"><label>아이디</label><input id="login-user" type="text" autocomplete="username" onkeydown="if(event.key===\'Enter\')document.getElementById(\'login-pass\').focus()"></div>' +
+      '<div class="field"><label>비밀번호</label><input id="login-pass" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')peLogin()"></div>' +
+      '<button class="btn btn-primary btn-block" onclick="peLogin()">로그인</button>' +
+      '<div class="login-hint">계정 정보는 관리자(인사팀)에게 문의해 주세요. 부서장 계정은 자신이 속한 부서의 평가만 열람·작성할 수 있습니다.</div>' +
+    '</div></div>';
+  }
+
+  // ---------- render: shell ----------
+  function tabsFor(acc){
+    var tabs = [];
+    if(acc.deptId || acc.role==="admin"){ tabs.push({key:"employees", label:"사원 평가 관리"}); }
+    if(acc.hrApprover) tabs.push({key:"q_hr", label:"인사팀 결재함", count: countPending("pending_hr")});
+    if(acc.role==="division_head") tabs.push({key:"q_division", label:"본부장 결재함", count: countPending("pending_division")});
+    if(acc.role==="ceo") tabs.push({key:"q_ceo", label:"대표 결재함", count: countPending("pending_ceo")});
+    if(acc.role==="admin"){
+      tabs.push({key:"q_hr", label:"인사팀 결재함", count: countPending("pending_hr")});
+      tabs.push({key:"q_division", label:"본부장 결재함", count: countPending("pending_division")});
+      tabs.push({key:"q_ceo", label:"대표 결재함", count: countPending("pending_ceo")});
+      tabs.push({key:"overview", label:"전체 현황"});
+    }
+    tabs.push({key:"settings", label:acc.role==="admin" ? "부서/계정 정보" : "내 정보"});
+    return tabs;
+  }
+  function countPending(stage){ return state.evaluations.filter(function(e){ return e.stage===stage; }).length; }
+
+  function renderTopbar(acc){
+    return '' +
+    '<div class="topbar">' +
+      '<div class="brand"><div class="brand-mark">수</div><div><h1>수습평가 결재판</h1><div class="brand-sub">PROBATION REVIEW · 2026</div></div></div>' +
+      '<div class="who"><span class="role-pill">'+esc(ROLE_LABEL[acc.role]||acc.role)+(acc.hrApprover&&acc.role!=="admin"?" · 인사팀 결재":"")+'</span><span class="name">'+esc(accountName(acc))+'</span><button class="btn btn-ghost btn-sm" onclick="peLogout()">로그아웃</button></div>' +
+    '</div>';
+  }
+  function normalizeTab(acc){
+    var tabs = tabsFor(acc);
+    if(!ui.tab || !tabs.some(function(t){return t.key===ui.tab;})) ui.tab = tabs[0].key;
+  }
+  function renderTabbar(acc){
+    var tabs = tabsFor(acc);
+    return '<div class="tabbar">' + tabs.map(function(t){
+      return '<button class="tab'+(t.key===ui.tab?" active":"")+'" onclick="peSetTab(\''+t.key+'\')">'+esc(t.label)+(t.count?'<span class="badge">'+t.count+'</span>':'')+'</button>';
+    }).join("") + '</div>';
+  }
+
+  // ---------- render: employees tab ----------
+  function renderEmployeesTab(acc){
+    var deptId = acc.role==="admin" ? (ui.deptFilter || state.departments[0].id) : acc.deptId;
+    var dept = deptById(deptId);
+    var list = employeesOfDept(deptId);
+    var deptPicker = "";
+    if(acc.role==="admin"){
+      deptPicker = '<select onchange="peSetDeptFilter(this.value)" style="padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);">' +
+        state.departments.map(function(d){ return '<option value="'+d.id+'"'+(d.id===deptId?" selected":"")+'>'+esc(d.name)+'</option>'; }).join("") + '</select>';
+    }
+    var rows = list.map(function(emp){
+      var cells = [1,2,3].map(function(m){
+        var ev = getEval(emp.id, m);
+        if(!ev){
+          return '<td><button class="btn btn-sm" onclick="peOpenEval(\''+emp.id+'\','+m+')">평가서 작성</button></td>';
+        }
+        var t = total(ev.scores);
+        return '<td><div class="month-cell"><button onclick="peOpenEval(\''+emp.id+'\','+m+')">'+stagePill(ev.stage)+'</button>'+(t!=null?'<span class="month-score muted">'+t+'점 · '+gradeLabel(t)+'등급 · '+resultLabel(t)+'</span>':'<span class="muted" style="font-size:11.5px;">점수 미입력</span>')+'</div></td>';
+      }).join("");
+      return '<tr><td><strong>'+esc(emp.name)+'</strong></td><td class="muted tabular">'+fmtDate(emp.hireDate)+'</td>'+cells+'<td><button class="btn btn-sm btn-ghost" onclick="peDeleteEmployee(\''+emp.id+'\')">삭제</button></td></tr>';
+    }).join("");
+    return '' +
+    '<div class="card">' +
+      '<div class="card-head"><div><h2>'+esc(dept.name)+' 수습사원</h2><div class="desc">수습기간 3개월, 매월 평가서를 작성합니다.</div></div>'+deptPicker+'</div>' +
+      '<div class="row-form">' +
+        '<div class="field"><label>사원 이름</label><input id="new-emp-name" type="text" placeholder="예: 김민준"></div>' +
+        '<div class="field"><label>입사일</label><input id="new-emp-hire" type="date"></div>' +
+        '<button class="btn btn-primary" onclick="peAddEmployee(\''+deptId+'\')">사원 추가</button>' +
+      '</div>' +
+      (list.length ?
+        '<div class="table-wrap"><table><thead><tr><th>이름</th><th>입사일</th><th>1개월차</th><th>2개월차</th><th>3개월차</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+        : '<div class="empty-state">등록된 수습사원이 없습니다. 위에서 사원을 추가해 주세요.</div>') +
+    '</div>';
+  }
+
+  // ---------- render: approval queue ----------
+  function renderQueueTab(stage, title){
+    var items = state.evaluations.filter(function(e){ return e.stage===stage; });
+    var rows = items.map(function(ev){
+      var emp = state.employees.filter(function(e){return e.id===ev.employeeId;})[0];
+      var dept = deptById(ev.deptId);
+      var t = total(ev.scores);
+      return '<tr><td>'+esc(dept?dept.name:"—")+'</td><td><strong>'+esc(emp?emp.name:"—")+'</strong></td><td>'+ev.month+'개월차</td><td class="tabular">'+esc(ev.evalDate)+'</td><td>'+resultPill(t)+'</td><td><button class="btn btn-sm btn-primary" onclick="peOpenEval(\''+ev.employeeId+'\','+ev.month+')">검토하기</button></td></tr>';
+    }).join("");
+    return '' +
+    '<div class="card">' +
+      '<div class="card-head"><div><h2>'+esc(title)+'</h2><div class="desc">현재 결재를 기다리고 있는 평가서입니다.</div></div></div>' +
+      (items.length ?
+        '<div class="table-wrap"><table><thead><tr><th>부서</th><th>사원</th><th>월차</th><th>평가일</th><th>점수</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+        : '<div class="empty-state">대기 중인 결재 건이 없습니다.</div>') +
+    '</div>';
+  }
+
+  // ---------- render: overview (admin) ----------
+  function renderOverviewTab(){
+    var rows = [];
+    state.employees.forEach(function(emp){
+      var dept = deptById(emp.deptId);
+      [1,2,3].forEach(function(m){
+        var ev = getEval(emp.id, m);
+        if(!ev) return;
+        var t = total(ev.scores);
+        rows.push('<tr><td>'+esc(dept?dept.name:"—")+'</td><td><strong>'+esc(emp.name)+'</strong></td><td>'+m+'개월차</td><td class="tabular">'+esc(ev.evalDate)+'</td><td>'+resultPill(t)+'</td><td>'+stagePill(ev.stage)+'</td><td><button class="btn btn-sm" onclick="peOpenEval(\''+emp.id+'\','+m+')">열람</button></td></tr>');
+      });
+    });
+    return '' +
+    '<div class="card">' +
+      '<div class="card-head"><div><h2>전체 현황</h2><div class="desc">전 부서 수습사원 평가 현황입니다.</div></div></div>' +
+      (rows.length ?
+        '<div class="table-wrap"><table><thead><tr><th>부서</th><th>사원</th><th>월차</th><th>평가일</th><th>점수</th><th>진행상태</th><th></th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'
+        : '<div class="empty-state">등록된 평가서가 아직 없습니다.</div>') +
+    '</div>';
+  }
+
+  // ---------- render: settings ----------
+  function renderSettingsTab(acc){
+    if(acc.role!=="admin"){
+      return '' +
+      '<div class="card" style="max-width:480px;">' +
+        '<div class="card-head"><h2>내 정보</h2></div>' +
+        '<div class="info-grid"><div><div class="k">아이디</div><div class="v">'+esc(acc.username)+'</div></div><div><div class="k">역할</div><div class="v">'+esc(ROLE_LABEL[acc.role]||acc.role)+'</div></div><div><div class="k">성명</div><div class="v">'+esc(acc.name||"미설정")+'</div></div></div>' +
+        '<div style="margin-top:14px;"><button class="btn" onclick="peSetName()">성명 수정</button></div>' +
+      '</div>';
+    }
+    var deptRows = state.departments.map(function(d){
+      return '<tr><td>'+esc(d.name)+'</td><td>'+esc(d.headName||"미설정")+'</td><td><button class="btn btn-sm" onclick="peSetDeptHeadName(\''+d.id+'\')">수정</button></td></tr>';
+    }).join("");
+    var others = state.accounts.filter(function(a){ return a.role==="division_head" || a.role==="ceo"; }).map(function(a){
+      return '<tr><td>'+esc(ROLE_LABEL[a.role])+'</td><td>'+esc(a.name||"미설정")+'</td><td><button class="btn btn-sm" onclick="peSetRoleName(\''+a.username+'\')">수정</button></td></tr>';
+    }).join("");
+    return '' +
+    '<div class="card"><div class="card-head"><h2>부서장 성명</h2><div class="desc">결재란에 표시될 이름입니다.</div></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>부서</th><th>부서장 성명</th><th></th></tr></thead><tbody>'+deptRows+'</tbody></table></div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h2>본부장 · 대표 성명</h2></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>역할</th><th>성명</th><th></th></tr></thead><tbody>'+others+'</tbody></table></div>' +
+    '</div>';
+  }
+
+  // ---------- render: eval modal ----------
+  function historyForCol(colKey){
+    var map = { dept_head:["submitted"], hr:["pending_hr"], division:["pending_division"], ceo:["pending_ceo"] };
+    var stages = map[colKey];
+    var hits = draft.history.filter(function(h){ return stages.indexOf(h.stage)>-1 && h.action!=="반려"; });
+    return hits.length ? hits[hits.length-1] : null;
+  }
+  function renderApprovalGrid(){
+    return '<div class="approval-grid">' + APPROVAL_COLS.map(function(c){
+      var h = historyForCol(c.key);
+      var rejected = draft.history.filter(function(x){return x.action==="반려" && (
+        (c.key==="dept_head") ||
+        (c.key==="hr" && x.stage==="pending_hr") ||
+        (c.key==="division" && x.stage==="pending_division") ||
+        (c.key==="ceo" && x.stage==="pending_ceo")
+      );});
+      var cls = h ? "done" : "";
+      var body = h ? ('<div class="nm">'+esc(h.byName)+'</div><div class="dt">'+esc(h.at)+'</div>') : '<div class="dt">대기</div>';
+      return '<div class="approval-cell '+cls+'"><div class="role">'+c.label+'</div><div class="stamp">'+body+'</div></div>';
+    }).join("") + '</div>';
+  }
+  function renderInterviews(editable){
+    var items = draft.interviews.map(function(iv, idx){
+      return '<div class="interview-item"><div class="meta"><span class="date tabular">'+esc(iv.date)+'</span>'+(editable?'<button class="btn btn-sm btn-ghost" onclick="peRemoveInterview('+idx+')">삭제</button>':'')+'</div><div>'+esc(iv.content)+'</div></div>';
+    }).join("");
+    var adder = editable ? (
+      '<div class="interview-add">' +
+        '<input id="itv-date" type="date" value="'+todayISO()+'">' +
+        '<textarea id="itv-content" placeholder="면담 내용을 입력하세요"></textarea>' +
+        '<button class="btn btn-sm" onclick="peAddInterview()">면담 추가</button>' +
+      '</div>'
+    ) : "";
+    return '<div>' + (items || '<div class="muted" style="font-size:13px;margin-bottom:10px;">등록된 면담 기록이 없습니다.</div>') + adder + '</div>';
+  }
+  function renderEvalModal(acc){
+    var emp = draft._employee || state.employees.filter(function(e){return e.id===draft.employeeId;})[0];
+    var dept = deptById(draft.deptId);
+    var editableScore = acc.role==="admin" ? true : (acc.role==="dept_head" && acc.deptId===draft.deptId && draft.stage==="draft");
+    var t = total(draft.scores);
+    var canAct = canActOnEval(acc, draft);
+
+    var scoreBoxes = CATEGORIES.map(function(c, idx){
+      var picked = draft.scores[c.key];
+      var pickedLevel = LEVELS.filter(function(lv){ return lv.points===picked; })[0];
+      var criteriaHtml = '<ul class="score-item-criteria">' + c.criteria.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("") + '</ul>';
+      var optsHtml = '<div class="score-options">' + LEVELS.map(function(lv){
+        var active = picked===lv.points;
+        return '<button type="button" class="score-opt'+(active?" active":"")+'" '+(editableScore?('onclick="peScoreInput(\''+c.key+'\', '+lv.points+')"'):'disabled')+'>'+lv.label+'</button>';
+      }).join("") + '</div>';
+      return '<div class="score-item">' +
+        '<div class="score-item-head"><span class="score-item-title">'+(idx+1)+'. '+esc(c.label)+'</span><span class="score-item-max">'+(pickedLevel?(pickedLevel.label+' · '+pickedLevel.points+'점'):'20점 만점')+'</span></div>' +
+        criteriaHtml + optsHtml +
+      '</div>';
+    }).join("");
+
+    var rejectNote = draft.lastRejected ? ('<div class="reject-note"><strong>반려됨</strong> · '+esc(draft.lastRejected.byName)+' ('+esc(draft.lastRejected.at)+')<br>사유: '+esc(draft.lastRejected.comment||"(사유 없음)")+'</div>') : "";
+
+    var footerBtns = "";
+    if(editableScore){
+      footerBtns += '<button class="btn" onclick="peSaveEval()">저장</button>';
+      if(draft.stage==="draft") footerBtns += '<button class="btn btn-primary" onclick="peSubmitEval()">제출하기</button>';
+    }
+    if(canAct && draft.stage!=="draft" && draft.stage!=="approved"){
+      footerBtns += '<button class="btn btn-bad" onclick="peReject()">반려</button>';
+      footerBtns += '<button class="btn btn-good" onclick="peApprove()">'+(draft.stage==="pending_ceo"?"최종 승인":"승인")+'</button>';
+    }
+
+    return '' +
+    '<div class="overlay" onmousedown="if(event.target===this) peCloseEval()">' +
+      '<div class="doc">' +
+        '<div class="doc-head">' +
+          '<div><div class="doc-title">수습사원 평가서 · '+draft.month+'개월차</div><div class="doc-sub">'+esc(dept?dept.name:"")+' · '+esc(emp?emp.name:"")+'</div></div>' +
+          renderApprovalGrid() +
+        '</div>' +
+        '<div class="doc-body">' +
+          rejectNote +
+          '<div class="info-grid">' +
+            '<div><div class="k">부서</div><div class="v">'+esc(dept?dept.name:"—")+'</div></div>' +
+            '<div><div class="k">사원명</div><div class="v">'+esc(emp?emp.name:"—")+'</div></div>' +
+            '<div><div class="k">입사일</div><div class="v tabular">'+fmtDate(emp?emp.hireDate:"")+'</div></div>' +
+            '<div><div class="k">평가일자</div><div class="v">'+(editableScore?('<input type="date" value="'+esc(draft.evalDate)+'" onchange="peDateInput(this.value)" style="border:none;background:transparent;font-weight:700;font-family:inherit;font-size:14px;padding:0;">'):esc(draft.evalDate))+'</div></div>' +
+            '<div><div class="k">현재 상태</div><div class="v">'+stagePill(draft.stage)+'</div></div>' +
+          '</div>' +
+          '<div><div class="section-title" style="margin-bottom:10px;">평가 항목</div><div class="score-list">'+scoreBoxes+'</div></div>' +
+          '<div class="total-row"><span class="lbl">종합 점수</span><div class="val"><span class="num">'+(t==null?"—":t)+'</span>'+resultPill(t)+'</div></div>' +
+          '<div><div class="section-title" style="margin-bottom:10px;">면담 기록</div>'+renderInterviews(editableScore)+'</div>' +
+          '<div class="opinion-grid">' +
+            '<div><div class="section-title" style="margin-bottom:10px;">강점</div>' +
+              (editableScore ? '<textarea oninput="peStrengthsInput(this.value)" placeholder="수습사원의 강점을 기록하세요.">'+esc(draft.strengths)+'</textarea>' : '<div style="white-space:pre-wrap;">'+esc(draft.strengths||"(작성된 내용 없음)")+'</div>') +
+            '</div>' +
+            '<div><div class="section-title" style="margin-bottom:10px;">개선이 필요한 점</div>' +
+              (editableScore ? '<textarea oninput="peImprovementsInput(this.value)" placeholder="개선이 필요한 점을 기록하세요.">'+esc(draft.improvements)+'</textarea>' : '<div style="white-space:pre-wrap;">'+esc(draft.improvements||"(작성된 내용 없음)")+'</div>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="doc-foot"><button class="btn btn-ghost" onclick="peCloseEval()">닫기</button><div class="row">'+footerBtns+'</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------- main render ----------
+  function render(){
+    var root = document.getElementById("root");
+    if(!session){
+      root.innerHTML = renderLogin();
+      return;
+    }
+    var acc = currentAccount();
+    if(!acc){ session = null; try{localStorage.removeItem("pe_session");}catch(e){} root.innerHTML = renderLogin(); return; }
+    normalizeTab(acc);
+
+    var body = "";
+    if(ui.tab==="employees") body = renderEmployeesTab(acc);
+    else if(ui.tab==="q_hr") body = renderQueueTab("pending_hr", "인사팀 결재함");
+    else if(ui.tab==="q_division") body = renderQueueTab("pending_division", "본부장 결재함");
+    else if(ui.tab==="q_ceo") body = renderQueueTab("pending_ceo", "대표 결재함");
+    else if(ui.tab==="overview") body = renderOverviewTab();
+    else if(ui.tab==="settings") body = renderSettingsTab(acc);
+
+    var html = renderTopbar(acc) + renderTabbar(acc) + '<main>' + body + '</main>' +
+      '<footer class="app-foot">2026 PROBATION REVIEW SYSTEM · 부서장 → 인사팀 → 본부장 → 대표 결재</footer>';
+
+    if(draft) html += renderEvalModal(acc);
+    root.innerHTML = html;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    if(isFirebaseMode()){
+      initFirebase();
+    } else {
+      loadState();
+      loadSession();
+      render();
+    }
+  });
+})();
+</script>
+</body></html>
